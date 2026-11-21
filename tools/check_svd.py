@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Jan Hofmann (https://github.com/noloops)
+# SPDX-License-Identifier: BSL-1.0
+
 """Lists suspicious places in an SVD file, as a starting point for patches. Changes nothing.
 
 Usage (from the repository root):

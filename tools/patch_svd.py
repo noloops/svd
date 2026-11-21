@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Jan Hofmann (https://github.com/noloops)
+# SPDX-License-Identifier: BSL-1.0
+
 """Applies the patches in patches/ to the SVD files in vendor/ and writes the corrected files to out/.
 
 Usage (from the repository root, with the packages of requirements.txt):

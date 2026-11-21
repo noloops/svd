@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Jan Hofmann (https://github.com/noloops)
+# SPDX-License-Identifier: BSL-1.0
+
 # Corrections of the ST SVD file of the STM32H533.
 # Format: svdtools (as in stm32-rs), so findings of stm32-rs can be taken over after checking.
 #
