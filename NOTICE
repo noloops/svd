@@ -1,0 +1,11 @@
+vendor/st/
+  SVD files of STMicroelectronics, Copyright (c) STMicroelectronics, licensed under the Apache License 2.0
+  (see the header of each file).
+
+vendor/st/<family>/cmsis-device-<family>/
+  CMSIS device headers of STMicroelectronics, Copyright (c) STMicroelectronics, licensed under the Apache License
+  2.0 (see LICENSE.md there).
+
+patches/
+  Some entries are based on findings of the stm32-rs project (https://github.com/stm32-rs/stm32-rs), dual-licensed
+  under the Apache License 2.0 and the MIT License. Such entries name their origin in a comment.

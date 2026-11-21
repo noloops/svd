@@ -1,0 +1,215 @@
+# Corrections of the ST SVD file of the STM32H533.
+# Format: svdtools (as in stm32-rs), so findings of stm32-rs can be taken over after checking.
+#
+# Every entry has a comment with:
+#   - what is wrong in the SVD file,
+#   - the reference that shows what is right: RM0481 (section, table, page), the errata sheet, or the CMSIS device
+#     header of ST; other places in the SVD file itself are supporting evidence,
+#   - where the finding comes from if not found by us (e.g. stm32-rs commit and file).
+# An entry without a reference is not verified yet: marked "TODO verify".
+#
+# References:
+#   RM0481 Rev 5 (reference manual STM32H52x/53x/56x/57x)
+#   stm32h533xx.h of CMSIS Device H5 (ST): V1.4.0, and V1.7.0 in vendor/st/stm32h5/cmsis-device-h5/
+#
+# Peripheral blocks (USART:, LPUART:) use the names of the vendor file, before the renaming in _modify.
+#
+# Checked and not changed (the SVD file agrees with RM0481, although stm32-rs changes it):
+#   RCC_APB3ENR.VREFBUFEN    RM0481 11.8.32 names it VREFBUFEN (stm32-rs: VREFEN)
+#   TIM2/TIM5 TIMx_CNT       RM0481 44.5.13: bit 31 UIFCPY_CNT[31], bits 30:0 CNT[30:0] (stm32-rs: CNT[31:0])
+#   CRC_INIT.CRC_INIT        RM0481 19.5: the field is named CRC_INIT[31:0] (stm32-rs: INIT)
+#
+# Checked and not changed (tools/compare_cmsis.py: the header differs, the SVD file agrees with RM0481):
+#   FLASH_HDPEXTR.HDPx_EXT   RM0481: HDP1_EXT[6:0], 7 bits (header: 5 bits)
+#   SDMMC_IDMALAR.IDMALA     RM0481: bits 15:2 IDMALA[13:0] (header: _Pos 0)
+#   TAMP_OR.OUT3_RMP         RM0481: bits 2:1 OUT3_RMP[1:0] (header: _Msk shifted by one more bit)
+#   TIMx_ECR.IBLK            RM0481: bits 4:3 IBLK[1:0] (header: _Msk 0x5 << 3, bits 3 and 5)
+#   DCACHE_CMDRSADDRR/CMDREADDRR
+#                            RM0481: bits 31:4 CMDSTARTADDR[31:4], CMDENDADDR[31:4] (header: _Pos 0 with the mask
+#                            0xFFFFFFF0, so the address is written unshifted; another convention, not an error)
+#   TIM CNT, ARR, CCRx, RCR  narrower than in the header: TIM_TypeDef is shared by all timers and has the widest
+#                            masks (e.g. CNT 32 bits), the SVD file has the width of each timer
+#
+# Known and not corrected yet:
+#   HDMI-CEC                 missing in the SVD file; RM0481 Table 6 and stm32h533xx.h (CEC_BASE_NS) have it at
+#                            0x40007000
+#   USART/LPUART CR3.WUS     the enumerated values give only 00; RM0481 56.8.4 also has 10 (start bit) and
+#                            11 (RXNE/RXFNE)
+
+_svd: ../../../vendor/st/stm32h5/V2.0/STM32H5_svd_V2.0/STM32H533.svd
+
+_modify:
+  # Instances without their number. The first instance of a block is named after the block, although the other
+  # instances have a number (check_svd.py: instance-number). Instance names are used for the generated code
+  # (e.g. board::usart1()), so they need the number. Each secure alias (_S) is renamed with its instance.
+  # Reference: RM0481 2.3.2, Table 6 (memory map STM32H523/533xx, page 137 ff.) names all of them with the number
+  # (ADC1/ADC2, SPI1/I2S1 in one row).
+
+  # Supporting: derived instances ADC2, FDCAN2 (RCC has one enable bit for all instances: ADCEN, FDCANEN).
+  # Origin: stm32-rs a70ec047, devices/stm32h533.yaml.
+  ADC:
+    name: ADC1
+  ADC_S:
+    name: ADC1_S
+  FDCAN:
+    name: FDCAN1
+  FDCAN_S:
+    name: FDCAN1_S
+
+  # Supporting: derived instances and the enable bits GPDMA1EN, I2C1EN, I3C1EN, SPI1EN, USART1EN in RCC.
+  # (Table 6 writes GDMA1/GDMA2; the GPDMA chapter and RCC name it GPDMA.)
+  # Origin: stm32-rs a70ec047, devices/stm32h533.yaml.
+  GPDMA:
+    name: GPDMA1
+  GPDMA_S:
+    name: GPDMA1_S
+  I2C:
+    name: I2C1
+  I2C_S:
+    name: I2C1_S
+  I3C:
+    name: I3C1
+  I3C_S:
+    name: I3C1_S
+  SPI:
+    name: SPI1
+  SPI_S:
+    name: SPI1_S
+  USART:
+    name: USART1
+  USART_S:
+    name: USART1_S
+
+  # Single instances. Supporting: the enable bits OTFDEC1EN, SDMMC1EN, UCPD1EN in RCC.
+  # Origin: stm32-rs a70ec047, devices/stm32h533.yaml.
+  OTFDEC:
+    name: OTFDEC1
+  OTFDEC_S:
+    name: OTFDEC1_S
+  SDMMC:
+    name: SDMMC1
+  SDMMC_S:
+    name: SDMMC1_S
+  UCPD:
+    name: UCPD1
+  UCPD_S:
+    name: UCPD1_S
+
+  # Single instances. Supporting: the enable bits DAC1EN, LPUART1EN, OCTOSPI1EN in RCC.
+  DAC:
+    name: DAC1
+  DAC_S:
+    name: DAC1_S
+  LPUART:
+    name: LPUART1
+  LPUART_S:
+    name: LPUART1_S
+  OCTOSPI:
+    name: OCTOSPI1
+  OCTOSPI_S:
+    name: OCTOSPI1_S
+
+  # Secure aliases named SEC_X instead of X_S as all others (check_svd.py: secure-name). Supporting: derived from
+  # ADCC and TIM12, base address 0x10000000 above them like all secure aliases (RM0481 Table 6).
+  SEC_ADCC:
+    name: ADCC_S
+  SEC_TIM12:
+    name: TIM12_S
+
+  # Wrong base addresses of GTZC1: the SVD file has TZIC at 0x40032400 and TZSC at 0x40036400.
+  # Reference: RM0481 2.3.2, Table 6: GTZC1 at 0x4003 2400 (secure 0x5003 2400); RM0481 Table 30 (GTZC1 subblock
+  # address offset, page 195): TZSC at 0x0, TZIC at 0x400. stm32h533xx.h: GTZC_TZSC1_BASE_NS = 0x40032400,
+  # GTZC_TZIC1_BASE_NS = 0x40032800.
+  GTZC1_TZSC:
+    baseAddress: 0x40032400
+  GTZC1_TZSC_S:
+    baseAddress: 0x50032400
+  GTZC1_TZIC:
+    baseAddress: 0x40032800
+  GTZC1_TZIC_S:
+    baseAddress: 0x50032800
+
+# WUS[1:0] (wake-up interrupt flag selection, bits 21:20) is one 2-bit field, split into the single bits WUS0 and
+# WUS1 with the same description (check_svd.py: field-split). In CR3 and in its alternate (FIFO) variant.
+# Reference: RM0481 56.8.4 and 56.8.5 (USART_CR3, page 2660 ff.), 57.7.4 and 57.7.5 (LPUART_CR3, page 2725 ff.):
+# Bits 21:20 WUS[1:0]. stm32h533xx.h: USART_CR3_WUS_Msk = 0x3 << 20.
+# Origin: stm32-rs a70ec047, devices/patches/usart/merge_CR3_WUS_field.yaml.
+USART:
+  USART_CR3:
+    _delete: [WUS1]
+    _modify:
+      WUS0:
+        name: WUS
+        bitWidth: 2
+  USART_CR3_ALTERNATE1:
+    _delete: [WUS1]
+    _modify:
+      WUS0:
+        name: WUS
+        bitWidth: 2
+
+# EXTI_EXTICR4 is at the offset of EXTICR1 (0x060), marked as its alternate.
+# Reference: RM0481 EXTI_EXTICR4 (page 813): address offset 0x06C. stm32h533xx.h: EXTICR[4] at 0x60 to 0x6C.
+# Found by tools/check_svd.py (alternate-register) and tools/compare_cmsis.py.
+EXTI:
+  _modify:
+    EXTI_EXTICR4:
+      addressOffset: 0x6C
+      alternateRegister: null
+
+# The registers of GTZC1_TZIC are marked as alternates of registers of GTZC1_TZSC, another peripheral: a remnant
+# of the swapped base addresses (see _modify above). They have no alternates.
+# Reference: RM0481 GTZC1 TZIC register map. Found by tools/check_svd.py (alternate-register).
+GTZC1_TZIC:
+  _modify:
+    GTZC1_TZIC_IER1:
+      alternateRegister: null
+    GTZC1_TZIC_SR1:
+      alternateRegister: null
+    GTZC1_TZIC_SR2:
+      alternateRegister: null
+    GTZC1_TZIC_SR3:
+      alternateRegister: null
+    GTZC1_TZIC_FCR1:
+      alternateRegister: null
+    GTZC1_TZIC_FCR2:
+      alternateRegister: null
+    GTZC1_TZIC_FCR3:
+      alternateRegister: null
+
+# PWR_PMCR has the layout of the STM32H562/563/573 (RM0481 10.11.1): ETHERNETSO at bit 16, SRAM2_16SO at 24,
+# SRAM2_48SO at 25, SRAM1SO at 26. The STM32H523/533 have no Ethernet and two 16-Kbyte parts of SRAM2.
+# Reference: RM0481 10.11.2 (PWR_PMCR [alternate], "STM32H523/533xx devices only", page 462): bit 27 SRAM1SO,
+# 26 SRAM2_48SO, 25 SRAM2_16HSO, 24 SRAM2_16LSO, 23 SRAM3SO, bits 22:14 reserved. stm32h533xx.h: the same.
+# Found by tools/compare_cmsis.py.
+PWR:
+  PWR_PMCR:
+    _delete: [ETHERNETSO]
+    _modify:
+      SRAM2_16SO:
+        name: SRAM2_16LSO
+        description: AHB SRAM2 low 16-Kbyte shut-off in Stop mode.
+      SRAM2_48SO:
+        bitOffset: 26
+      SRAM1SO:
+        bitOffset: 27
+    _add:
+      SRAM2_16HSO:
+        description: AHB SRAM2 high 16-Kbyte shut-off in Stop mode.
+        bitOffset: 25
+        bitWidth: 1
+        access: read-write
+
+LPUART:
+  LPUART_CR3:
+    _delete: [WUS1]
+    _modify:
+      WUS0:
+        name: WUS
+        bitWidth: 2
+  LPUART_CR3_ALTERNATE1:
+    _delete: [WUS1]
+    _modify:
+      WUS0:
+        name: WUS
+        bitWidth: 2

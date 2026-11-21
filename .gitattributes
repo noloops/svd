@@ -1,0 +1,11 @@
+* text=auto
+
+*.md    text
+*.yaml  text
+*.py    text
+*.json  text
+
+# Files of the vendors: stored byte for byte (no line-ending conversion), so the hashes in SOURCE.md stay valid.
+vendor/** -text
+# Generated: compared byte for byte by tools/patch_svd.py --check, also on Windows with core.autocrlf.
+out/** -text
